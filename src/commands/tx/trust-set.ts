@@ -15,7 +15,7 @@ interface TrustSetOpts extends TxOptions {
 	limit: string;
 	qualityIn?: number;
 	qualityOut?: number;
-	noRipple: boolean;
+	ripple: boolean;
 	clearNoRipple: boolean;
 	freeze: boolean;
 	clearFreeze: boolean;
@@ -45,7 +45,7 @@ async function setTrustLine(
 	if (opts.qualityOut != null) tx.QualityOut = opts.qualityOut;
 
 	let flags = 0;
-	if (opts.noRipple) flags |= TrustSetFlags.tfSetNoRipple;
+	if (!opts.ripple) flags |= TrustSetFlags.tfSetNoRipple;
 	if (opts.clearNoRipple) flags |= TrustSetFlags.tfClearNoRipple;
 	if (opts.freeze) flags |= TrustSetFlags.tfSetFreeze;
 	if (opts.clearFreeze) flags |= TrustSetFlags.tfClearFreeze;
@@ -78,7 +78,7 @@ export function registerTrustSetCommand(program: Command) {
 		)
 		.addOption(
 			new Option("--clear-no-ripple", "Clear No Ripple flag").conflicts(
-				"noRipple",
+				"ripple",
 			),
 		)
 		.addOption(
