@@ -10,7 +10,7 @@ import {
 	withTxOptions,
 } from "../../lib/tx.js";
 import type { GlobalOptions, TxOptions } from "../../lib/types.js";
-import { validateHex64 } from "../../lib/validate.js";
+import { validateAmountToken, validateHex64 } from "../../lib/validate.js";
 import { withWalletOptions } from "../../lib/wallet-options.js";
 
 interface SendOpts extends TxOptions {
@@ -25,12 +25,18 @@ interface SendOpts extends TxOptions {
 	paths?: string;
 	invoiceId?: string;
 	partial: boolean;
-	noDirect: boolean;
+	direct: boolean;
 	limitQuality: boolean;
 }
 
 async function sendPayment(opts: SendOpts, globalOpts: GlobalOptions) {
 	if (opts.invoiceId) validateHex64(opts.invoiceId, "invoice ID");
+	validateAmountToken("send-max", opts.sendMaxAmount, opts.sendMaxToken);
+	validateAmountToken(
+		"deliver-min",
+		opts.deliverMinAmount,
+		opts.deliverMinToken,
+	);
 
 	const token = parseToken(opts.token);
 	const destination = resolve(opts.to);
@@ -59,7 +65,7 @@ async function sendPayment(opts: SendOpts, globalOpts: GlobalOptions) {
 
 	let flags = 0;
 	if (opts.partial) flags |= PaymentFlags.tfPartialPayment;
-	if (opts.noDirect) flags |= PaymentFlags.tfNoRippleDirect;
+	if (!opts.direct) flags |= PaymentFlags.tfNoRippleDirect;
 	if (opts.limitQuality) flags |= PaymentFlags.tfLimitQuality;
 	if (flags) tx.Flags = flags;
 
@@ -102,7 +108,7 @@ export function registerSendCommand(program: Command) {
 		.option("--paths <json>", "Payment paths as JSON array")
 		.option("--invoice-id <hex>", "256-bit invoice ID (64-char hex)")
 		.option("--partial", "Allow partial payments", false)
-		.option("--no-direct", "Only use explicit paths", false)
+		.option("--no-direct", "Only use explicit paths")
 		.option("--limit-quality", "Only take equal-quality paths", false);
 	withWalletOptions(withTxOptions(cmd)).action((opts: SendOpts) =>
 		sendPayment(opts, cmd.optsWithGlobals() as GlobalOptions),

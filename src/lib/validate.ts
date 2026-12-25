@@ -75,3 +75,17 @@ export function validateOptionalRange(
 ): void {
 	if (value != null) validateRange(value, min, max, name);
 }
+
+/** Reject an amount without its token (or the reverse) instead of dropping both. */
+export function validateAmountToken(
+	name: string,
+	amount: string | undefined,
+	token: string | undefined,
+): void {
+	if (amount == null && token == null) return;
+	if (!amount || !token) {
+		throw new Error(
+			`--${name}-amount and --${name}-token must be used together.`,
+		);
+	}
+}
