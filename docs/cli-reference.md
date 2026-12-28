@@ -1336,7 +1336,7 @@ xrpl wallet from-seed <seed> [--algorithm <ed25519|secp256k1>]
 | Option | Type | Default | Description |
 |--------|------|---------|-------------|
 | `<seed>` | `string` | required | Base58-encoded seed string |
-| `--algorithm` | `string` | `"ed25519"` | Key algorithm: `ed25519` or `secp256k1` |
+| `--algorithm` | `string` | from the seed | Key algorithm: `ed25519` or `secp256k1`. By default `sEd...` seeds use ed25519 and other `s...` seeds use secp256k1 |
 
 ### `wallet from-entropy`
 

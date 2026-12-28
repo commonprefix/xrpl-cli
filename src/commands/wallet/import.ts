@@ -1,5 +1,4 @@
 import type { Command } from "commander";
-import { Wallet } from "xrpl";
 import {
 	encryptKeypair,
 	encryptSeed,
@@ -9,6 +8,7 @@ import { walletFromMnemonic } from "../../lib/mnemonic.js";
 import { output } from "../../lib/output.js";
 import { prompt } from "../../lib/prompt.js";
 import type { GlobalOptions } from "../../lib/types.js";
+import { walletFromSeed } from "../../lib/wallet.js";
 
 const DEFAULT_DERIVATION_PATH = "m/44'/144'/0'/0/0";
 
@@ -68,7 +68,7 @@ async function importWallet(
 			throw new Error("No seed provided.");
 		}
 
-		const wallet = Wallet.fromSeed(seed);
+		const wallet = walletFromSeed(seed);
 		keystore = encryptSeed(name, seed, wallet.classicAddress, password);
 	}
 
