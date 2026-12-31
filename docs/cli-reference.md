@@ -229,7 +229,17 @@ xrpl account-tx <account> [--limit <n>] [--forward] [--ledger-index-min <n>] [--
 | `--forward` | `boolean` | `false` | Return results in chronological order (oldest first) |
 | `--ledger-index-min` | `number` | `-1` | Earliest ledger to search (`-1` for earliest available) |
 | `--ledger-index-max` | `number` | `-1` | Latest ledger to search (`-1` for latest available) |
-| `--marker` | `string` | — | Pagination marker from a previous response |
+| `--marker` | `string` or `JSON` | — | Pagination marker from a previous response |
+
+Pass the marker from the previous page unchanged. For example, if
+`account-tx` returned an object, pass it as a single shell argument.
+
+```bash
+xrpl account-tx <account> --marker '{"ledger":98918099,"seq":20}'
+```
+
+Plain string markers still work. For a string that looks like a JSON
+object or array, use its JSON-quoted form (as returned by `jq -c '.marker'`).
 
 ### `gateway-balances`
 

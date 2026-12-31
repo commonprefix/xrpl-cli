@@ -9,7 +9,20 @@ interface AccountTxOpts {
 	forward: boolean;
 	ledgerIndexMin?: number;
 	ledgerIndexMax?: number;
-	marker?: string;
+	marker?: unknown;
+}
+
+function parseMarker(value: string): unknown {
+	// account_tx can return a structured cursor or an opaque string.
+	const first = value.trimStart()[0];
+	if (first === "{" || first === "[" || first === '"') {
+		try {
+			return JSON.parse(value);
+		} catch {
+			// A string marker can also start with a JSON delimiter.
+		}
+	}
+	return value;
 }
 
 async function fetchAccountTx(
@@ -40,7 +53,11 @@ export function registerAccountTx(program: Command) {
 		.option("--forward", "Return results oldest first", false)
 		.option("--ledger-index-min <n>", "Earliest ledger to search", Number)
 		.option("--ledger-index-max <n>", "Latest ledger to search", Number)
-		.option("--marker <marker>", "Pagination marker")
+		.option(
+			"--marker <marker>",
+			"Pagination marker (string or JSON)",
+			parseMarker,
+		)
 		.action((account: string, opts: AccountTxOpts) =>
 			fetchAccountTx(account, opts, program.opts() as GlobalOptions),
 		);
